@@ -8,7 +8,6 @@ import {
   Timestamp,
   serverTimestamp,
 } from 'firebase/firestore';
-import { GYM_ID } from './firebase';
 
 /**
  * Build a Firestore Timestamp for today (or +dayOffset) at the given hour & minute.
@@ -26,14 +25,14 @@ function makeClassTime(hour, minute, dayOffset = 0) {
  *
  * Idempotent — skips if the gym document already exists.
  */
-export async function seedDatabase(db) {
+export async function seedDatabase(db, targetGymId = 'power_gym_default') {
   // Safety: never seed in production
   if (import.meta.env.PROD) {
     console.warn('[seedDatabase] ⚠️ Skipping seed — production environment detected.');
     return;
   }
 
-  const gymRef = doc(db, 'gyms', GYM_ID);
+  const gymRef = doc(db, 'gyms', targetGymId);
   const gymSnap = await getDoc(gymRef);
 
   if (gymSnap.exists()) {
@@ -45,7 +44,7 @@ export async function seedDatabase(db) {
 
   // ── Gym Config ──
   await setDoc(gymRef, {
-    gymId: GYM_ID,
+    gymId: targetGymId,
     name: 'Power Gym',
     logo: null,
     theme: {
@@ -66,14 +65,14 @@ export async function seedDatabase(db) {
   });
 
   // ── Branches (subcollection of gym) ──
-  const branchesRef = collection(db, 'gyms', GYM_ID, 'branches');
+  const branchesRef = collection(db, 'gyms', targetGymId, 'branches');
 
   await setDoc(doc(branchesRef, 'downtown'), {
     name: 'Downtown',
     address: '123 Main St',
     currentOccupancy: 0,
     maxCapacity: 100,
-    gymId: GYM_ID,
+    gymId: targetGymId,
   });
 
   await setDoc(doc(branchesRef, 'westside'), {
@@ -81,7 +80,7 @@ export async function seedDatabase(db) {
     address: '456 West Ave',
     currentOccupancy: 0,
     maxCapacity: 80,
-    gymId: GYM_ID,
+    gymId: targetGymId,
   });
 
   // ── Classes ──
@@ -97,7 +96,7 @@ export async function seedDatabase(db) {
       category: 'High Intensity',
       capacity: 20,
       bookedSlots: 0,
-      gymId: GYM_ID,
+      gymId: targetGymId,
       isActive: true,
     },
     {
@@ -109,7 +108,7 @@ export async function seedDatabase(db) {
       category: 'Yoga',
       capacity: 15,
       bookedSlots: 0,
-      gymId: GYM_ID,
+      gymId: targetGymId,
       isActive: true,
     },
     {
@@ -121,7 +120,7 @@ export async function seedDatabase(db) {
       category: 'High Intensity',
       capacity: 25,
       bookedSlots: 0,
-      gymId: GYM_ID,
+      gymId: targetGymId,
       isActive: true,
     },
     {
@@ -133,7 +132,7 @@ export async function seedDatabase(db) {
       category: 'Cardio',
       capacity: 30,
       bookedSlots: 0,
-      gymId: GYM_ID,
+      gymId: targetGymId,
       isActive: true,
     },
     {
@@ -145,7 +144,7 @@ export async function seedDatabase(db) {
       category: 'Strength',
       capacity: 16,
       bookedSlots: 0,
-      gymId: GYM_ID,
+      gymId: targetGymId,
       isActive: true,
     },
     {
@@ -157,7 +156,7 @@ export async function seedDatabase(db) {
       category: 'Flexibility',
       capacity: 20,
       bookedSlots: 0,
-      gymId: GYM_ID,
+      gymId: targetGymId,
       isActive: true,
     },
   ];

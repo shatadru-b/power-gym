@@ -32,6 +32,7 @@ const PlansPage = React.lazy(() => import('./pages/admin/PlansPage'));
 const GymSettingsPage = React.lazy(() => import('./pages/admin/GymSettingsPage'));
 
 const GymsPage = React.lazy(() => import('./pages/superuser/GymsPage'));
+const SuperuserGymDetailPage = React.lazy(() => import('./pages/superuser/SuperuserGymDetailPage'));
 const SuperuserUsersPage = React.lazy(() => import('./pages/superuser/SuperuserUsersPage'));
 const SuperuserDashboardPage = React.lazy(() => import('./pages/superuser/SuperuserDashboardPage'));
 const SuperuserAuditPage = React.lazy(() => import('./pages/superuser/SuperuserAuditPage'));
@@ -186,6 +187,7 @@ function AppLayout() {
         {/* Superuser Routes */}
         <Route path="/superuser" element={<ProtectedRoute><SuperuserRoute><SuperuserDashboardPage /></SuperuserRoute></ProtectedRoute>} />
         <Route path="/superuser/gyms" element={<ProtectedRoute><SuperuserRoute><GymsPage /></SuperuserRoute></ProtectedRoute>} />
+        <Route path="/superuser/gyms/:gymId" element={<ProtectedRoute><SuperuserRoute><SuperuserGymDetailPage /></SuperuserRoute></ProtectedRoute>} />
         <Route path="/superuser/users" element={<ProtectedRoute><SuperuserRoute><SuperuserUsersPage /></SuperuserRoute></ProtectedRoute>} />
         <Route path="/superuser/audit" element={<ProtectedRoute><SuperuserRoute><SuperuserAuditPage /></SuperuserRoute></ProtectedRoute>} />
         <Route path="/superuser/settings" element={<ProtectedRoute><SuperuserRoute><SuperuserSettingsPage /></SuperuserRoute></ProtectedRoute>} />
@@ -206,11 +208,11 @@ function App() {
 
   return (
     <BrowserRouter>
-      <GymProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <GymProvider>
           <AppLayout />
-        </AuthProvider>
-      </GymProvider>
+        </GymProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

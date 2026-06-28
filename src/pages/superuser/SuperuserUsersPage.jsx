@@ -278,6 +278,7 @@ function SuperuserUsersPage() {
             >
               <option value="owner">Owner</option>
               <option value="admin">Admin</option>
+              <option value="member">Member</option>
               <option value="superuser">Superuser</option>
             </select>
           </div>

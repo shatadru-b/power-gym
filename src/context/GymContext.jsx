@@ -1,8 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useState, useEffect } from 'react';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { onAuthStateChanged } from 'firebase/auth';
-import { db, GYM_ID, auth } from '../services/firebase';
+import { db } from '../services/firebase';
+import { useAuth } from './AuthContext';
 
 const GymContext = createContext(null);
 
@@ -12,10 +12,8 @@ const DEFAULT_THEME = {
   bgGradient: 'linear-gradient(135deg, #e0e5f1 0%, #d0daf0 25%, #e0d0e8 65%, #f0dff0 100%)',
 };
 
-// TODO (#33): Implement multi-tenant runtime switching.
-// Currently GYM_ID is hardcoded per build in firebase.js.
 const DEFAULT_GYM = {
-  gymId: GYM_ID,
+  gymId: null,
   name: 'Power Gym',
   logo: null,
   theme: DEFAULT_THEME,
@@ -47,20 +45,25 @@ function applyTheme(theme) {
 }
 
 export function GymProvider({ children }) {
+  const { user } = useAuth();
   const [gym, setGym] = useState(DEFAULT_GYM);
   const [gymLoading, setGymLoading] = useState(true);
-  const [currentUser, setCurrentUser] = useState(null);
 
-  // Monitor auth state to trigger gym configuration re-subscription
-  useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-    });
-    return unsubscribeAuth;
-  }, []);
+  // Determine the current gymId from the authenticated user's profile.
+  // Superusers have 'global' gymId, which doesn't match a specific gym document
+  // but allows them to bypass gym-specific constraints.
+  const gymId = user?.gymId && user.gymId !== 'global' ? user.gymId : null;
 
   useEffect(() => {
-    const gymRef = doc(db, 'gyms', GYM_ID);
+    if (!gymId) {
+      setGym(DEFAULT_GYM);
+      applyTheme(DEFAULT_THEME);
+      setGymLoading(false);
+      return;
+    }
+
+    setGymLoading(true);
+    const gymRef = doc(db, 'gyms', gymId);
 
     const unsubscribe = onSnapshot(
       gymRef,
@@ -84,10 +87,10 @@ export function GymProvider({ children }) {
     );
 
     return unsubscribe;
-  }, [currentUser]);
+  }, [gymId]);
 
   const gymStatus = gym?.status || 'active';
-  const value = { gym, gymLoading, gymId: GYM_ID, gymStatus };
+  const value = { gym, gymLoading, gymId, gymStatus };
 
   return <GymContext.Provider value={value}>{children}</GymContext.Provider>;
 }

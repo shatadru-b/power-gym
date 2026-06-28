@@ -50,6 +50,20 @@
   padding: 2px;
 }
 
+.su-gym-search {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.su-gym-search .search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-light);
+  z-index: 1;
+}
+
 .gyms-list {
   display: flex;
   flex-direction: column;
@@ -62,12 +76,26 @@
   opacity: 0;
 }
 
+.gym-card-clickable {
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.gym-card-clickable:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.gym-card-clickable:active {
+  transform: translateY(0);
+}
+
 .gym-card-header {
   display: flex;
   align-items: center;
   gap: 14px;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .gym-header-left {
@@ -76,6 +104,23 @@
   gap: 14px;
   flex: 1;
   min-width: 0;
+}
+
+.gym-card-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.gym-chevron {
+  color: var(--text-light);
+  transition: transform 0.2s ease;
+}
+
+.gym-card-clickable:hover .gym-chevron {
+  transform: translateX(3px);
+  color: var(--text-secondary);
 }
 
 .gym-delete-btn {
@@ -121,31 +166,40 @@
   font-family: monospace;
 }
 
-.gym-features {
-  display: flex;
-  gap: 20px;
-}
-
-.feature-toggle {
+.gym-card-footer {
   display: flex;
   align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  font-size: 0.82rem;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gym-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.gym-stat-chips {
+  display: flex;
+  gap: 8px;
+}
+
+.gym-stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.74rem;
+  font-weight: 500;
   color: var(--text-secondary);
-  transition: color 0.2s;
-}
-
-.feature-toggle:active {
-  opacity: 0.7;
-}
-
-.toggle-on {
-  color: var(--success);
-}
-
-.toggle-off {
-  color: var(--text-light);
+  background: rgba(107, 114, 128, 0.08);
 }
 
 .empty-state {

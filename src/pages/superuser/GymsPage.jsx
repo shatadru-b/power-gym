@@ -1,16 +1,17 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   collection,
   getDocs,
-  addDoc,
   doc,
-  updateDoc,
   deleteDoc,
   serverTimestamp,
+  query,
+  where,
 } from 'firebase/firestore';
 import { db } from '../../services/firebase';
 import { useAuth } from '../../context/AuthContext';
-import { FiGrid, FiPlus, FiToggleLeft, FiToggleRight, FiEdit2, FiTrash2, FiAlertTriangle } from 'react-icons/fi';
+import { FiGrid, FiPlus, FiTrash2, FiUsers, FiChevronRight, FiAlertTriangle, FiSearch } from 'react-icons/fi';
 import './GymsPage.css';
 
 async function logAudit(action, detail, performedBy) {
@@ -30,9 +31,12 @@ async function logAudit(action, detail, performedBy) {
 
 function GymsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [gyms, setGyms] = useState([]);
+  const [gymStats, setGymStats] = useState({});
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState({
     gymId: '',
     name: '',
@@ -47,7 +51,25 @@ function GymsPage() {
     setLoading(true);
     try {
       const snapshot = await getDocs(collection(db, 'gyms'));
-      setGyms(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
+      const gymList = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      setGyms(gymList);
+
+      // Fetch user counts per gym
+      const usersSnap = await getDocs(collection(db, 'users'));
+      const stats = {};
+      usersSnap.docs.forEach((d) => {
+        const data = d.data();
+        if (data.gymId && data.gymId !== 'global') {
+          if (!stats[data.gymId]) stats[data.gymId] = { members: 0, staff: 0, total: 0 };
+          stats[data.gymId].total++;
+          if (data.role === 'member') {
+            stats[data.gymId].members++;
+          } else {
+            stats[data.gymId].staff++;
+          }
+        }
+      });
+      setGymStats(stats);
     } catch (err) {
       console.error('Error fetching gyms:', err);
     } finally {
@@ -106,28 +128,8 @@ function GymsPage() {
     }
   };
 
-  const toggleFeature = async (gymId, feature, currentValue) => {
-    try {
-      const gymRef = doc(db, 'gyms', gymId);
-      await updateDoc(gymRef, {
-        [`features.${feature}`]: !currentValue,
-      });
-      setGyms((prev) =>
-        prev.map((g) =>
-          g.id === gymId
-            ? {
-                ...g,
-                features: { ...g.features, [feature]: !currentValue },
-              }
-            : g
-        )
-      );
-    } catch (err) {
-      console.error('Error toggling feature:', err);
-    }
-  };
-
-  const handleDeleteGym = async (gymId, gymName) => {
+  const handleDeleteGym = async (e, gymId, gymName) => {
+    e.stopPropagation();
     if (!window.confirm(`Are you sure you want to delete ${gymName}? All gym data including branches will become orphaned. This action cannot be undone.`)) return;
     try {
       await deleteDoc(doc(db, 'gyms', gymId));
@@ -137,6 +139,31 @@ function GymsPage() {
       console.error('Error deleting gym:', err);
     }
   };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'active': return '#22c55e';
+      case 'grace_period': return '#f59e0b';
+      case 'suspended': return '#ef4444';
+      case 'deleted': return '#6b7280';
+      default: return '#22c55e';
+    }
+  };
+
+  const getStatusLabel = (status) => {
+    switch (status) {
+      case 'active': return 'Active';
+      case 'grace_period': return 'Grace Period';
+      case 'suspended': return 'Suspended';
+      case 'deleted': return 'Deleted';
+      default: return 'Active';
+    }
+  };
+
+  const filteredGyms = gyms.filter((g) => {
+    const term = searchTerm.toLowerCase();
+    return (g.name || '').toLowerCase().includes(term) || (g.id || '').toLowerCase().includes(term);
+  });
 
   return (
     <div className="page-container">
@@ -217,18 +244,34 @@ function GymsPage() {
         </form>
       )}
 
+      {/* Search */}
+      {!loading && gyms.length > 0 && (
+        <div className="su-gym-search">
+          <FiSearch className="search-icon" />
+          <input
+            type="text"
+            className="form-input"
+            placeholder="Search gyms..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            style={{ paddingLeft: '42px' }}
+          />
+        </div>
+      )}
+
       {/* Gym List */}
       {loading ? (
         <div className="empty-state">Loading gyms...</div>
-      ) : gyms.length === 0 ? (
-        <div className="empty-state">No gyms created yet</div>
+      ) : filteredGyms.length === 0 ? (
+        <div className="empty-state">{searchTerm ? 'No gyms match your search' : 'No gyms created yet'}</div>
       ) : (
         <div className="gyms-list">
-          {gyms.map((g, index) => (
+          {filteredGyms.map((g, index) => (
             <div
               key={g.id}
-              className="gym-card glass-card"
+              className="gym-card glass-card gym-card-clickable"
               style={{ animationDelay: `${index * 0.08}s` }}
+              onClick={() => navigate(`/superuser/gyms/${g.id}`)}
             >
               <div className="gym-card-header">
                 <div className="gym-header-left">
@@ -243,92 +286,38 @@ function GymsPage() {
                     <span className="gym-id">{g.id}</span>
                   </div>
                 </div>
-                <button
-                  className="gym-delete-btn"
-                  onClick={() => handleDeleteGym(g.id, g.name)}
-                  title="Delete gym"
-                >
-                  <FiTrash2 size={14} />
-                </button>
+                <div className="gym-card-right">
+                  <button
+                    className="gym-delete-btn"
+                    onClick={(e) => handleDeleteGym(e, g.id, g.name)}
+                    title="Delete gym"
+                  >
+                    <FiTrash2 size={14} />
+                  </button>
+                  <FiChevronRight size={18} className="gym-chevron" />
+                </div>
               </div>
 
-              {/* Gym Status Control */}
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                marginBottom: '12px',
-                padding: '8px 12px',
-                borderRadius: 'var(--radius-md, 12px)',
-                background: g.status === 'suspended' ? 'rgba(239,68,68,0.08)'
-                  : g.status === 'grace_period' ? 'rgba(245,158,11,0.08)'
-                  : g.status === 'deleted' ? 'rgba(107,114,128,0.08)'
-                  : 'rgba(34,197,94,0.08)',
-              }}>
-                {(g.status === 'suspended' || g.status === 'grace_period') && <FiAlertTriangle size={14} />}
-                <select
-                  className="form-input"
-                  value={g.status || 'active'}
-                  onChange={async (e) => {
-                    const newStatus = e.target.value;
-                    try {
-                      const gymRef = doc(db, 'gyms', g.id);
-                      await updateDoc(gymRef, { status: newStatus });
-                      await logAudit('gym_status_changed', `Changed ${g.name} status to ${newStatus}`, user?.email);
-                      setGyms((prev) =>
-                        prev.map((gym) =>
-                          gym.id === g.id ? { ...gym, status: newStatus } : gym
-                        )
-                      );
-                    } catch (err) {
-                      console.error('Error updating gym status:', err);
-                    }
-                  }}
+              {/* Status + Stats Row */}
+              <div className="gym-card-footer">
+                <span
+                  className="gym-status-badge"
                   style={{
-                    flex: 1,
-                    padding: '6px 10px',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    background: 'transparent',
-                    border: 'none',
-                    color: g.status === 'suspended' ? '#ef4444'
-                      : g.status === 'grace_period' ? '#d97706'
-                      : g.status === 'deleted' ? '#6b7280'
-                      : '#22c55e',
+                    color: getStatusColor(g.status || 'active'),
+                    background: `${getStatusColor(g.status || 'active')}14`,
                   }}
                 >
-                  <option value="active">✅ Active</option>
-                  <option value="grace_period">⚠️ Grace Period</option>
-                  <option value="suspended">🚫 Suspended</option>
-                  <option value="deleted">🗑️ Deleted</option>
-                </select>
-              </div>
-              <div className="gym-features">
-                <div
-                  className="feature-toggle"
-                  onClick={() =>
-                    toggleFeature(g.id, 'paymentsEnabled', g.features?.paymentsEnabled)
-                  }
-                >
-                  {g.features?.paymentsEnabled ? (
-                    <FiToggleRight size={20} className="toggle-on" />
-                  ) : (
-                    <FiToggleLeft size={20} className="toggle-off" />
-                  )}
-                  <span>Payments</span>
-                </div>
-                <div
-                  className="feature-toggle"
-                  onClick={() =>
-                    toggleFeature(g.id, 'pushNotifications', g.features?.pushNotifications)
-                  }
-                >
-                  {g.features?.pushNotifications ? (
-                    <FiToggleRight size={20} className="toggle-on" />
-                  ) : (
-                    <FiToggleLeft size={20} className="toggle-off" />
-                  )}
-                  <span>Push Notifs</span>
+                  {(g.status === 'suspended' || g.status === 'grace_period') && <FiAlertTriangle size={12} />}
+                  {getStatusLabel(g.status || 'active')}
+                </span>
+                <div className="gym-stat-chips">
+                  <span className="gym-stat-chip">
+                    <FiUsers size={12} />
+                    {gymStats[g.id]?.members || 0} members
+                  </span>
+                  <span className="gym-stat-chip">
+                    {gymStats[g.id]?.staff || 0} staff
+                  </span>
                 </div>
               </div>
             </div>

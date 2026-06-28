@@ -49,7 +49,6 @@ if (import.meta.env.VITE_RECAPTCHA_SITE_KEY) {
 /** Firebase Analytics — production only */
 export const analytics = import.meta.env.PROD ? getAnalytics(app) : null;
 
-/** The gym tenant ID for this build. Set via VITE_GYM_ID in .env */
-export const GYM_ID = import.meta.env.VITE_GYM_ID || 'power_gym_default';
+
 
 export default app;

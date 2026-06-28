@@ -108,12 +108,8 @@ export default function LoginPage() {
         <div className="login-card glass-card">
           {/* Logo */}
           <div className="login-logo">
-            {gym.logo ? (
-              <img src={gym.logo} alt={gym.name} className="login-logo-img" />
-            ) : (
-              <FiActivity className="login-logo-icon" />
-            )}
-            <h1>{gym.name}</h1>
+            <FiActivity className="login-logo-icon" />
+            <h1>Power Gym</h1>
             <p className="login-subtitle">
               {showRecovery ? 'Recover Password' : 'Welcome back'}
             </p>

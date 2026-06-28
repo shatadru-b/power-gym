@@ -10,7 +10,7 @@ import {
   sendEmailVerification,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, updateDoc, serverTimestamp, collection, query, where, limit, getDocs } from 'firebase/firestore';
-import { auth, db, GYM_ID } from '../services/firebase';
+import { auth, db } from '../services/firebase';
 import { Capacitor } from '@capacitor/core';
 
 const AuthContext = createContext(null);
