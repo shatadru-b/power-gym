@@ -122,6 +122,8 @@ export default function LoginPage() {
                 <FiMail className="input-icon" />
                 <input
                   type="email"
+                  id="recovery-email"
+                  name="email"
                   className="form-input"
                   placeholder="Email address"
                   value={email}
@@ -157,6 +159,8 @@ export default function LoginPage() {
                 <FiMail className="input-icon" />
                 <input
                   type="email"
+                  id="email"
+                  name="email"
                   className="form-input"
                   placeholder="Email address"
                   value={email}
@@ -169,6 +173,8 @@ export default function LoginPage() {
                 <FiLock className="input-icon" />
                 <input
                   type="password"
+                  id="password"
+                  name="password"
                   className="form-input"
                   placeholder="Password"
                   value={password}

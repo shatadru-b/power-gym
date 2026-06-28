@@ -157,9 +157,9 @@ export default function CheckInPage() {
       const savedCheckInId = currentCheckInId;
       setIsCheckedIn(false);
       setCurrentCheckInId(null);
-      
+
       // Update recent checkins optimistic
-      setRecentCheckins(prev => prev.map(c => 
+      setRecentCheckins(prev => prev.map(c =>
         c.id === savedCheckInId ? { ...c, checkOutTime: new Date() } : c
       ));
 
@@ -247,7 +247,7 @@ export default function CheckInPage() {
             {recentCheckins.map(c => {
               const inTime = c.checkInTime?.toDate?.() || new Date(c.checkInTime);
               const outTime = c.checkOutTime?.toDate?.() || (c.checkOutTime ? new Date(c.checkOutTime) : null);
-              
+
               let duration = '';
               if (inTime && outTime) {
                 const mins = Math.floor((outTime - inTime) / 60000);
@@ -255,8 +255,8 @@ export default function CheckInPage() {
               }
 
               return (
-                <li key={c.id} style={{ 
-                  padding: '12px 0', 
+                <li key={c.id} style={{
+                  padding: '12px 0',
                   borderBottom: '1px solid var(--glass-border)',
                   display: 'flex',
                   justifyContent: 'space-between',

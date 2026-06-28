@@ -63,24 +63,29 @@ export default function AdminClassesPage() {
     if (!gymId) return;
 
     try {
-      const [classesSnap, branchesSnap] = await Promise.all([
-        getDocs(
-          query(
-            collection(db, 'classes'),
-            where('gymId', '==', gymId),
-            where('isActive', '==', true),
-            orderBy('date', 'desc')
-          )
-        ),
-        getDocs(collection(db, 'gyms', gymId, 'branches')),
-      ]);
+      // Fetch classes and branches independently to prevent one failing the other
+      const classesPromise = getDocs(
+        query(collection(db, 'classes'), where('gymId', '==', gymId))
+      );
+      const branchesPromise = getDocs(collection(db, 'gyms', gymId, 'branches'));
 
-      setClasses(
-        classesSnap.docs.map((d) => ({
+      const [classesSnap, branchesSnap] = await Promise.all([classesPromise, branchesPromise]);
+
+      // Filter and sort client-side to avoid requiring composite indexes
+      let loadedClasses = classesSnap.docs
+        .map((d) => ({
           id: d.id,
           ...d.data(),
         }))
-      );
+        .filter((cls) => cls.isActive === true);
+
+      loadedClasses.sort((a, b) => {
+        const dateA = a.date?.toDate ? a.date.toDate().getTime() : 0;
+        const dateB = b.date?.toDate ? b.date.toDate().getTime() : 0;
+        return dateB - dateA; // descending
+      });
+
+      setClasses(loadedClasses);
 
       const branchList = branchesSnap.docs.map((d) => ({
         id: d.id,

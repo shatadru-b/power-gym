@@ -29,7 +29,8 @@
 }
 
 .checkin-circle:active {
-  transform: scale(0.95);
+  transform: scale(0.9) translateY(4px);
+  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .checkin-circle.out {
@@ -38,30 +39,58 @@
   -webkit-backdrop-filter: var(--glass-blur);
   border: var(--glass-border);
   box-shadow: var(--glass-shadow);
+  animation: popOut 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
 .checkin-circle.in {
   background: var(--accent-gradient);
   box-shadow: 0 8px 32px rgba(255, 107, 74, 0.35);
-  animation: pulse 2s infinite;
   border: none;
+  animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, pulse 2s infinite 0.6s;
 }
 
 @keyframes pulse {
   0% {
     box-shadow: 0 8px 32px rgba(255, 107, 74, 0.35);
   }
+
   50% {
     box-shadow: 0 8px 48px rgba(255, 107, 74, 0.55), 0 0 0 12px rgba(255, 107, 74, 0.1);
   }
+
   100% {
     box-shadow: 0 8px 32px rgba(255, 107, 74, 0.35);
   }
 }
 
+@keyframes popIn {
+  0% {
+    transform: scale(0.8) rotate(-5deg);
+    opacity: 0.6;
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes popOut {
+  0% {
+    transform: scale(1.1) rotate(5deg);
+    opacity: 0.8;
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
 .checkin-circle .icon {
-  font-size: 3rem;
-  transition: color 0.3s;
+  font-size: 3.5rem;
+  margin-bottom: 8px;
+  transition: transform 0.3s ease;
 }
 
 .checkin-circle.out .icon {
@@ -149,5 +178,7 @@
 }
 
 @keyframes spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }

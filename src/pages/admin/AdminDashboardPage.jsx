@@ -87,76 +87,57 @@ export default function AdminDashboardPage() {
         const checkinsRef = collection(db, 'checkins');
         const classesRef = collection(db, 'classes');
 
+        const checkinsPromise = getDocs(query(checkinsRef, where('gymId', '==', gymId)));
+        const usersPromise = getDocs(query(usersRef, where('gymId', '==', gymId)));
+        const classesPromise = getDocs(query(classesRef, where('gymId', '==', gymId)));
+
         const [
           checkinsSnap,
-          activeMembersSnap,
-          expiringSnap,
+          usersSnap,
           classesSnap,
-          recentCheckinsSnap,
-        ] = await Promise.all([
-          getDocs(
-            query(
-              checkinsRef,
-              where('gymId', '==', gymId),
-              where('date', '==', todayStr)
-            )
-          ),
-          getDocs(
-            query(
-              usersRef,
-              where('gymId', '==', gymId),
-              where('role', '==', 'member'),
-              where('membershipStatus', '==', 'active')
-            )
-          ),
-          getDocs(
-            query(
-              usersRef,
-              where('gymId', '==', gymId),
-              where('role', '==', 'member'),
-              where('membershipExpiry', '<=', Timestamp.fromDate(sevenDaysFromNow)),
-              where('membershipExpiry', '>=', Timestamp.fromDate(now))
-            )
-          ),
-          getDocs(
-            query(
-              classesRef,
-              where('gymId', '==', gymId),
-              where('isActive', '==', true),
-              where('date', '>=', Timestamp.fromDate(todayStart)),
-              where('date', '<=', Timestamp.fromDate(todayEnd))
-            )
-          ),
-          getDocs(
-            query(
-              checkinsRef,
-              where('gymId', '==', gymId),
-              orderBy('checkInTime', 'desc'),
-              limit(5)
-            )
-          ),
-        ]);
+        ] = await Promise.all([checkinsPromise, usersPromise, classesPromise]);
 
-        setStats({
-          todayCheckins: checkinsSnap.size,
-          activeMembers: activeMembersSnap.size,
-          expiringMemberships: expiringSnap.size,
-          todayClasses: classesSnap.size,
+        const allCheckins = checkinsSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const allUsers = usersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        const allClasses = classesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const todayCheckins = allCheckins.filter(c => c.date === todayStr);
+        
+        const activeMembers = allUsers.filter(u => u.role === 'member' && u.membershipStatus === 'active');
+        
+        const expiringMemberships = allUsers.filter(u => {
+          if (u.role !== 'member' || !u.membershipExpiry) return false;
+          const expiryTime = u.membershipExpiry.toDate ? u.membershipExpiry.toDate().getTime() : new Date(u.membershipExpiry).getTime();
+          return expiryTime >= now.getTime() && expiryTime <= sevenDaysFromNow.getTime();
         });
 
-        const checkinsData = recentCheckinsSnap.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        }));
+        const todayClasses = allClasses.filter(c => {
+          if (!c.isActive || !c.date) return false;
+          const classTime = c.date.toDate ? c.date.toDate().getTime() : new Date(c.date).getTime();
+          return classTime >= todayStart.getTime() && classTime <= todayEnd.getTime();
+        });
 
-        const userIdsToFetch = [...new Set(checkinsData.map(c => c.userId))].filter(Boolean);
+        const recentCheckinsSorted = [...allCheckins].sort((a, b) => {
+          const timeA = a.checkInTime?.toDate ? a.checkInTime.toDate().getTime() : 0;
+          const timeB = b.checkInTime?.toDate ? b.checkInTime.toDate().getTime() : 0;
+          return timeB - timeA;
+        }).slice(0, 5);
+
+        setStats({
+          todayCheckins: todayCheckins.length,
+          activeMembers: activeMembers.length,
+          expiringMemberships: expiringMemberships.length,
+          todayClasses: todayClasses.length,
+        });
+
+        const userIdsToFetch = [...new Set(recentCheckinsSorted.map(c => c.userId))].filter(Boolean);
         const usersMap = {};
         if (userIdsToFetch.length > 0) {
           try {
-            const usersSnap = await getDocs(
+            const checkinUsersSnap = await getDocs(
               query(collection(db, 'users'), where('__name__', 'in', userIdsToFetch))
             );
-            usersSnap.forEach(u => {
+            checkinUsersSnap.forEach(u => {
               usersMap[u.id] = u.data();
             });
           } catch (e) {
@@ -165,7 +146,7 @@ export default function AdminDashboardPage() {
         }
 
         setRecentCheckins(
-          checkinsData.map((c) => ({
+          recentCheckinsSorted.map((c) => ({
             ...c,
             userName: usersMap[c.userId]?.displayName || c.userId || 'Member',
           }))

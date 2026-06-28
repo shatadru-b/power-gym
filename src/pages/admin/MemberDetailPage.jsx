@@ -99,7 +99,10 @@ export default function MemberDetailPage() {
   const [showFreezeForm, setShowFreezeForm] = useState(false);
 
   useEffect(() => {
-    if (!memberId || !gymId) return;
+    if (!memberId) return;
+    // Superusers have no gymId in context (global), but the member's own
+    // gymId is fetched from the member document and used as targetGymId.
+    if (!gymId && currentUser?.role !== 'superuser') return;
 
     const fetchData = async () => {
       try {
@@ -126,7 +129,11 @@ export default function MemberDetailPage() {
         const targetUserRoleVal = roleHierarchy[targetRole] || 1;
 
         if (currentUserRole !== 'superuser' && targetUserRoleVal >= currentUserRoleVal) {
-          navigate('/admin/members');
+          if (currentUserRole === 'superuser') {
+            navigate('/superuser/users');
+          } else {
+            navigate('/admin/members');
+          }
           return;
         }
 
@@ -262,7 +269,13 @@ export default function MemberDetailPage() {
       await Promise.all([...checkinDeletes, ...bookingDeletes, ...orderDeletes]);
       await deleteDoc(doc(db, 'users', memberId));
 
-      navigate('/admin/members');
+      if (window.history.length > 2) {
+        navigate(-1);
+      } else if (currentUser?.role === 'superuser') {
+        navigate('/superuser/users');
+      } else {
+        navigate('/admin/members');
+      }
     } catch (err) {
       console.error('[MemberDetail] Error deleting member:', err);
       setError('Failed to delete member. Please try again.');
@@ -363,10 +376,20 @@ export default function MemberDetailPage() {
     );
   }
 
+  const handleBack = () => {
+    if (window.history.length > 2) {
+      navigate(-1);
+    } else if (currentUser?.role === 'superuser') {
+      navigate('/superuser/users');
+    } else {
+      navigate('/admin/members');
+    }
+  };
+
   if (!member) {
     return (
       <div className="page-container">
-        <button className="detail-back" onClick={() => navigate('/admin/members')}>
+        <button className="detail-back" onClick={handleBack}>
           <FiArrowLeft />
           Back to Members
         </button>
@@ -399,7 +422,7 @@ export default function MemberDetailPage() {
 
   return (
     <div className="page-container">
-      <button className="detail-back" onClick={() => navigate('/admin/members')}>
+      <button className="detail-back" onClick={handleBack}>
         <FiArrowLeft />
         Back to Members
       </button>

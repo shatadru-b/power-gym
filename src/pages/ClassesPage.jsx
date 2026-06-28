@@ -88,18 +88,32 @@ function ClassesPage() {
         const classesRef = collection(db, 'classes');
         const q = query(
           classesRef,
-          where('gymId', '==', gymId),
-          where('isActive', '==', true),
-          where('date', '>=', Timestamp.fromDate(start)),
-          where('date', '<', Timestamp.fromDate(end)),
-          orderBy('date', 'asc')
+          where('gymId', '==', gymId)
         );
 
         const classSnap = await getDocs(q);
-        const classList = classSnap.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        }));
+        
+        // Filter and sort client-side to avoid composite index requirements
+        let classList = classSnap.docs
+          .map((d) => ({
+            id: d.id,
+            ...d.data(),
+          }))
+          .filter(c => c.isActive === true);
+
+        // Filter by date range
+        classList = classList.filter(c => {
+          if (!c.date) return false;
+          const classTime = c.date.toDate ? c.date.toDate().getTime() : new Date(c.date).getTime();
+          return classTime >= start.getTime() && classTime < end.getTime();
+        });
+
+        // Sort by date ascending
+        classList.sort((a, b) => {
+          const timeA = a.date.toDate ? a.date.toDate().getTime() : new Date(a.date).getTime();
+          const timeB = b.date.toDate ? b.date.toDate().getTime() : new Date(b.date).getTime();
+          return timeA - timeB;
+        });
         setClasses(classList);
 
         const bookingsRef = collection(db, 'bookings');

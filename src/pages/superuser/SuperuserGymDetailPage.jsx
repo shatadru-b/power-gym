@@ -926,37 +926,43 @@ function ProductsTab({ gymId, products, onRefresh, currentUser }) {
 function ClassesTab({ gymId, classes, branches, onRefresh, currentUser }) {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [form, setForm] = useState({ name: '', trainer: '', branchId: '', duration: 60, capacity: 20, category: 'General' });
+  const [form, setForm] = useState({ name: '', trainer: '', branchId: '', date: '', time: '', duration: 60, capacity: 20, category: 'General' });
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (branches && branches.length > 0 && !form.branchId && !editingId) {
+      setForm(prev => ({ ...prev, branchId: branches[0].id }));
+    }
+  }, [branches, editingId]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
+    if (!form.name.trim() || !form.date || !form.time) return;
     setSaving(true);
     try {
+      const dateTime = new Date(`${form.date}T${form.time}:00`);
       const data = {
         name: form.name.trim(),
         trainer: form.trainer.trim(),
         branchId: form.branchId,
+        date: Timestamp.fromDate(dateTime),
         duration: Number(form.duration),
         capacity: Number(form.capacity),
         category: form.category,
         gymId,
         isActive: true,
-        bookedSlots: 0,
       };
       if (editingId) {
-        const { bookedSlots, ...updateData } = data;
-        await updateDoc(doc(db, 'classes', editingId), updateData);
+        await updateDoc(doc(db, 'classes', editingId), data);
         await logAudit('class_updated', `Updated class ${form.name.trim()} in gym ${gymId}`, currentUser?.email);
       } else {
-        data.date = Timestamp.now();
         data.createdAt = serverTimestamp();
+        data.bookedSlots = 0;
         await addDoc(collection(db, 'classes'), data);
         await logAudit('class_created', `Created class ${form.name.trim()} in gym ${gymId}`, currentUser?.email);
       }
       setShowForm(false); setEditingId(null);
-      setForm({ name: '', trainer: '', branchId: '', duration: 60, capacity: 20, category: 'General' });
+      setForm({ name: '', trainer: '', branchId: '', date: '', time: '', duration: 60, capacity: 20, category: 'General' });
       onRefresh();
     } catch (err) { console.error('Error:', err); }
     finally { setSaving(false); }
@@ -972,8 +978,18 @@ function ClassesTab({ gymId, classes, branches, onRefresh, currentUser }) {
   };
 
   const startEdit = (c) => {
+    const dateObj = c.date?.toDate ? c.date.toDate() : null;
     setEditingId(c.id);
-    setForm({ name: c.name, trainer: c.trainer || '', branchId: c.branchId || '', duration: c.duration || 60, capacity: c.capacity || 20, category: c.category || 'General' });
+    setForm({
+      name: c.name,
+      trainer: c.trainer || '',
+      branchId: c.branchId || '',
+      date: dateObj ? dateObj.toISOString().split('T')[0] : '',
+      time: dateObj ? `${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}` : '',
+      duration: c.duration || 60,
+      capacity: c.capacity || 20,
+      category: c.category || 'General'
+    });
     setShowForm(true);
   };
 
@@ -981,7 +997,7 @@ function ClassesTab({ gymId, classes, branches, onRefresh, currentUser }) {
     <div>
       <div className="su-gd-tab-header">
         <h3 className="su-gd-section-title">Classes ({classes.length})</h3>
-        <button className="gradient-btn su-gd-add-btn" onClick={() => { setShowForm(!showForm); setEditingId(null); setForm({ name: '', trainer: '', branchId: '', duration: 60, capacity: 20, category: 'General' }); }}>
+        <button className="gradient-btn su-gd-add-btn" onClick={() => { setShowForm(!showForm); setEditingId(null); setForm({ name: '', trainer: '', branchId: '', date: '', time: '', duration: 60, capacity: 20, category: 'General' }); }}>
           <FiPlus size={14} /> Add Class
         </button>
       </div>
@@ -997,6 +1013,10 @@ function ClassesTab({ gymId, classes, branches, onRefresh, currentUser }) {
               <option value="">All branches</option>
               {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
             </select>
+            <input className="form-input" type="date" value={form.date}
+              onChange={e => setForm({ ...form, date: e.target.value })} required />
+            <input className="form-input" type="time" value={form.time}
+              onChange={e => setForm({ ...form, time: e.target.value })} required />
             <input className="form-input" type="number" placeholder="Duration (min)" value={form.duration}
               onChange={e => setForm({ ...form, duration: e.target.value })} min={15} />
             <input className="form-input" type="number" placeholder="Capacity" value={form.capacity}
