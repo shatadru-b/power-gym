@@ -1,0 +1,156 @@
+.su-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.su-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.su-add-btn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.su-form {
+  margin-bottom: 20px;
+  animation: slideUp 0.3s ease;
+}
+
+.su-form .gradient-btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.color-row {
+  display: flex;
+  gap: 16px;
+}
+
+.color-group {
+  flex: 1;
+}
+
+.color-picker {
+  width: 100%;
+  height: 42px;
+  border: var(--glass-border);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  padding: 2px;
+}
+
+.gyms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gym-card {
+  padding: 16px;
+  animation: slideUp 0.5s ease forwards;
+  opacity: 0;
+}
+
+.gym-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.gym-header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.gym-delete-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.gym-delete-btn:hover {
+  background: rgba(239, 68, 68, 0.18);
+  transform: scale(1.1);
+}
+
+.gym-delete-btn:active {
+  transform: scale(0.95);
+}
+
+.gym-color-dot {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.gym-name {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.gym-id {
+  font-size: 0.78rem;
+  color: var(--text-light);
+  font-family: monospace;
+}
+
+.gym-features {
+  display: flex;
+  gap: 20px;
+}
+
+.feature-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.feature-toggle:active {
+  opacity: 0.7;
+}
+
+.toggle-on {
+  color: var(--success);
+}
+
+.toggle-off {
+  color: var(--text-light);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}

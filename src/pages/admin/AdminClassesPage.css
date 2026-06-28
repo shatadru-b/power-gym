@@ -1,0 +1,283 @@
+/* ── Admin Classes Page ── */
+
+.admin-classes-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.admin-classes-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.add-class-btn {
+  padding: 10px 20px;
+  font-size: 0.85rem;
+}
+
+/* ── Class Form Modal ── */
+.class-form-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+.class-form-sheet {
+  width: 100%;
+  max-width: 430px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding: 28px 20px 120px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 -8px 40px rgba(120, 100, 160, 0.2);
+  animation: sheetUp 0.3s ease;
+}
+
+@keyframes sheetUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.class-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.class-form-header h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.class-form-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  transition: background 0.2s;
+}
+
+.class-form-close:hover {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.class-form-sheet select.form-input {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236a6a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+.class-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.class-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.class-form-actions .gradient-btn {
+  flex: 1;
+  padding: 14px;
+}
+
+/* ── Class List ── */
+.admin-class-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-class-card {
+  opacity: 0;
+  animation: slideUp 0.5s ease forwards;
+}
+
+.admin-class-card:nth-child(1) { animation-delay: 0s; }
+.admin-class-card:nth-child(2) { animation-delay: 0.06s; }
+.admin-class-card:nth-child(3) { animation-delay: 0.12s; }
+.admin-class-card:nth-child(4) { animation-delay: 0.18s; }
+.admin-class-card:nth-child(5) { animation-delay: 0.24s; }
+
+.class-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.class-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.class-card-left {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.class-card-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.class-card-trainer {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.class-card-category {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  background: rgba(14, 165, 233, 0.1);
+  color: #0EA5E9;
+  align-self: flex-start;
+}
+
+.class-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.class-card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.class-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.class-card-slots {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.class-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.class-action-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.class-action-btn.edit {
+  background: rgba(255, 107, 74, 0.1);
+  color: var(--accent-start);
+}
+
+.class-action-btn.edit:hover {
+  background: rgba(255, 107, 74, 0.2);
+}
+
+.class-action-btn.delete {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+.class-action-btn.delete:hover {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+/* ── Empty / Loading ── */
+.admin-classes-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-light);
+}
+
+.admin-classes-empty svg {
+  font-size: 2.5rem;
+  opacity: 0.4;
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.admin-classes-empty p {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.admin-classes-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.admin-classes-loading .loader {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(0, 0, 0, 0.08);
+  border-top-color: var(--accent-start);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-bottom: 16px;
+}

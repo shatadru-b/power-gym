@@ -1,0 +1,44 @@
+.not-found-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.not-found-card {
+  text-align: center;
+  padding: 48px 32px;
+  max-width: 420px;
+  width: 100%;
+}
+
+.not-found-code {
+  font-size: 6rem;
+  font-weight: 800;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin: 0 0 8px;
+}
+
+.not-found-title {
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  margin: 0 0 12px;
+}
+
+.not-found-message {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin: 0 0 28px;
+  line-height: 1.5;
+}
+
+.not-found-home-btn {
+  display: inline-block;
+  text-decoration: none;
+  min-width: 160px;
+  text-align: center;
+}

@@ -1,0 +1,189 @@
+.su-dash-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.su-dash-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.su-dash-greeting {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* Stat Grid */
+.su-stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.su-stat-card {
+  padding: 18px 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  animation: slideUp 0.5s ease forwards;
+  opacity: 0;
+}
+
+.su-stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--stat-accent, var(--accent-start));
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.su-stat-icon {
+  font-size: 1.4rem;
+  color: var(--stat-accent, var(--accent-start));
+  margin-bottom: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.su-stat-value {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.1;
+}
+
+.su-stat-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-top: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Role Distribution Bar */
+.su-role-bar {
+  padding: 16px;
+  margin-bottom: 16px;
+  animation: slideUp 0.5s ease forwards;
+  animation-delay: 0.15s;
+  opacity: 0;
+}
+
+.su-section-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+}
+
+.su-role-track {
+  display: flex;
+  height: 10px;
+  border-radius: 5px;
+  overflow: hidden;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.su-role-segment {
+  border-radius: 5px;
+  transition: flex 0.5s ease;
+  min-width: 8px;
+}
+
+.su-role-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* Recent Signups */
+.su-recent {
+  padding: 16px;
+  animation: slideUp 0.5s ease forwards;
+  animation-delay: 0.25s;
+  opacity: 0;
+}
+
+.su-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.su-recent-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.3);
+  animation: slideUp 0.4s ease forwards;
+  opacity: 0;
+}
+
+.su-recent-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.su-recent-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.su-recent-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.su-recent-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 0.72rem;
+}
+
+.su-recent-role {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.su-recent-date {
+  color: var(--text-light);
+}

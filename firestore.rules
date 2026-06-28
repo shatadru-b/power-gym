@@ -1,0 +1,247 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper Functions ──
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function userExists() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function userRole() {
+      let role = userExists() ? getUserData().get('role', '') : '';
+      return role is string ? role.lower() : '';
+    }
+
+    function userGymId() {
+      return userExists() ? getUserData().get('gymId', '') : '';
+    }
+
+    function belongsToGym(gymId) {
+      return isAuthenticated() && (
+        userGymId() == gymId || 
+        userGymId() == 'global' || 
+        userGymId() == '' || 
+        userRole() == 'owner' || 
+        userRole() == 'admin' || 
+        isSuperuser()
+      );
+    }
+
+    function isSuperuser() {
+      return isAuthenticated() && userRole() == 'superuser';
+    }
+
+    function isOwnerOrAbove() {
+      return isAuthenticated() && (
+        userRole() == 'superuser' || userRole() == 'owner'
+      );
+    }
+
+    function isAdminOrAbove() {
+      return isAuthenticated() && (
+        userRole() == 'superuser' || userRole() == 'owner' || userRole() == 'admin'
+      );
+    }
+
+
+
+    function isOwnDocument(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isHigherRole(actorRole, targetRoleRaw) {
+      let targetRole = targetRoleRaw is string ? targetRoleRaw.lower() : '';
+      return actorRole == 'superuser'
+        || ( actorRole == 'owner' && (targetRole == 'admin' || targetRole == 'member') )
+        || ( actorRole == 'admin' && targetRole == 'member' );
+    }
+
+    function isStatusChangeAllowed() {
+      let currentStatus = resource.data.get('membershipStatus', 'active');
+      let newStatus = request.resource.data.get('membershipStatus', 'active');
+      
+      let involvesRestrictedStatus = 
+        newStatus == 'banned' || newStatus == 'suspended' ||
+        currentStatus == 'banned' || currentStatus == 'suspended';
+        
+      return !(newStatus != currentStatus && involvesRestrictedStatus) || isOwnerOrAbove();
+    }
+
+    // ── Gyms Collection ──
+    match /gyms/{gymId} {
+      allow read: if isAuthenticated() && belongsToGym(gymId);
+      allow create, delete: if isSuperuser();
+      allow update: if isSuperuser() 
+                    || (isOwnerOrAbove() && belongsToGym(gymId)
+                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'features', 'createdAt', 'gymId']));
+
+      // ── Branches Subcollection ──
+      match /branches/{branchId} {
+        allow read: if isAuthenticated() && belongsToGym(gymId);
+        allow create, delete: if isOwnerOrAbove() && belongsToGym(gymId);
+        allow update: if (isOwnerOrAbove() && belongsToGym(gymId))
+                      || (isAuthenticated() && belongsToGym(gymId)
+                          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['currentOccupancy']));
+      }
+    }
+
+    // ── Users Collection ──
+    match /users/{userId} {
+      // Members can read their own doc; admins+ can read users in their gym; superusers read all
+      allow read: if isOwnDocument(userId)
+                  || (isAdminOrAbove() && belongsToGym(resource.data.gymId))
+                  || isSuperuser();
+
+      // Superusers can write any user doc. Others are restricted by role.
+      // Additionally, creating a user requires the assigned role to be valid.
+      allow create: if isSuperuser() 
+                    || (isAdminOrAbove() && belongsToGym(request.resource.data.gymId)
+                        && isHigherRole(userRole(), request.resource.data.role));
+
+      // Deletes only allowed for Admins+ in their gym
+      allow delete: if isSuperuser() 
+                    || (isAdminOrAbove() && belongsToGym(resource.data.gymId)
+                        && isHigherRole(userRole(), resource.data.role));
+
+      // Admins+ can update users in their gym; members can update only their own profile (limited fields)
+      allow update: if isSuperuser()
+                    || (
+                      isAdminOrAbove() && belongsToGym(resource.data.gymId)
+                      && isHigherRole(userRole(), resource.data.role)
+                      && isHigherRole(userRole(), request.resource.data.role)
+                      && isStatusChangeAllowed()
+                    )
+                    || (
+                      isOwnDocument(userId)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'photoURL', 'phone', 'emergencyContact', 'membershipStatus'])
+                      && (
+                        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['membershipStatus'])
+                        || (request.resource.data.get('membershipStatus', 'active') in ['active', 'paused'] 
+                            && resource.data.get('membershipStatus', 'active') in ['active', 'paused'])
+                      )
+                    );
+    }
+
+    // ── Classes Collection ──
+    match /classes/{classId} {
+      allow read: if isAuthenticated() && belongsToGym(resource.data.gymId);
+      allow create: if isAdminOrAbove()
+                    && belongsToGym(request.resource.data.gymId);
+      allow delete: if isAdminOrAbove()
+                    && belongsToGym(request.resource.data.gymId);
+      allow update: if (
+                      isAdminOrAbove() 
+                      && request.resource.data.gymId == resource.data.gymId 
+                      && belongsToGym(resource.data.gymId)
+                    )
+                    || (
+                      isAuthenticated()
+                      && belongsToGym(resource.data.gymId)
+                      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['bookedSlots'])
+                    );
+    }
+
+    // ── Check-ins Collection ──
+    match /checkins/{checkinId} {
+      // Members can read their own; admins+ can read their gym's check-ins
+      allow read: if (isAuthenticated() && resource.data.userId == request.auth.uid)
+                  || (isAdminOrAbove() && belongsToGym(resource.data.gymId));
+
+      // Members can create for themselves only
+      allow create: if isAuthenticated()
+                    && request.resource.data.userId == request.auth.uid
+                    && belongsToGym(request.resource.data.gymId);
+
+      allow update: if (isAdminOrAbove() && belongsToGym(resource.data.gymId))
+                    || (isAuthenticated() 
+                        && resource.data.userId == request.auth.uid 
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['checkOutTime']));
+      allow delete: if isAdminOrAbove()
+                    && belongsToGym(resource.data.gymId);
+    }
+
+    // ── Bookings Collection ──
+    match /bookings/{bookingId} {
+      // Members can read their own bookings; admins+ can read gym bookings
+      allow read: if (isAuthenticated() && resource.data.userId == request.auth.uid)
+                  || (isAdminOrAbove() && belongsToGym(resource.data.gymId));
+
+      // Members can create bookings for themselves
+      allow create: if isAuthenticated()
+                    && request.resource.data.userId == request.auth.uid
+                    && belongsToGym(request.resource.data.gymId);
+
+      // Members can cancel (update status) their own; admins+ can update gym bookings
+      allow update: if (isAuthenticated()
+                       && resource.data.userId == request.auth.uid
+                       && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt']))
+                    || (isAdminOrAbove() && belongsToGym(resource.data.gymId));
+
+      allow delete: if isAdminOrAbove()
+                    && belongsToGym(resource.data.gymId);
+    }
+
+    // ── Announcements Collection ──
+    match /announcements/{announcementId} {
+      allow read: if isAuthenticated()
+                  && belongsToGym(resource.data.gymId);
+      allow write: if isAdminOrAbove()
+                   && belongsToGym(request.resource.data.gymId);
+    }
+
+    // ── Subscription Plans Collection ──
+    match /subscriptionPlans/{planId} {
+      allow read: if isAuthenticated() && belongsToGym(resource.data.gymId);
+      allow create: if isAdminOrAbove()
+                    && belongsToGym(request.resource.data.gymId);
+      allow delete: if isAdminOrAbove()
+                    && belongsToGym(request.resource.data.gymId);
+      allow update: if isAdminOrAbove() 
+                    && request.resource.data.gymId == resource.data.gymId 
+                    && belongsToGym(resource.data.gymId);
+    }
+
+    // ── Products Collection ──
+    match /products/{productId} {
+      allow read: if isAuthenticated() && belongsToGym(resource.data.gymId);
+      allow create: if isAdminOrAbove()
+                    && belongsToGym(request.resource.data.gymId);
+      allow delete: if isAdminOrAbove()
+                    && belongsToGym(request.resource.data.gymId);
+      allow update: if isAdminOrAbove() 
+                    && request.resource.data.gymId == resource.data.gymId 
+                    && belongsToGym(resource.data.gymId);
+    }
+
+    // ── Orders Collection ──
+    match /orders/{orderId} {
+      // Members can read their own orders; admins+ can read gym orders
+      allow read: if (isAuthenticated() && resource.data.userId == request.auth.uid)
+                  || (isAdminOrAbove() && belongsToGym(resource.data.gymId));
+
+      // Members can create orders for themselves
+      allow create: if isAuthenticated()
+                    && request.resource.data.userId == request.auth.uid
+                    && belongsToGym(request.resource.data.gymId);
+
+      // Only admins+ can update/delete orders
+      allow update, delete: if isAdminOrAbove()
+                            && belongsToGym(resource.data.gymId);
+    }
+
+    // ── Audit Log ── Superusers only
+    match /audit_log/{logId} {
+      allow read, write: if isSuperuser();
+    }
+  }
+}

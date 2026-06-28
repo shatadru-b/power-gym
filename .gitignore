@@ -1,0 +1,47 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Environment variables / secrets
+.env
+.env.*
+
+# Log files
+*.log
+firestore-debug.log
+emulator.log
+test_e2e_exec.log
+test_rules_exec.log
+test_rules_run.log
+vitest_output.log
+
+# Test results
+test-results/
+
+# Scratch files
+scratch/
+
+# Agent Metadata
+.agents/
+

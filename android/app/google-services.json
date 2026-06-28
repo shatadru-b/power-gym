@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "90429383889",
+    "project_id": "power-gym-app-c10b3",
+    "storage_bucket": "power-gym-app-c10b3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:90429383889:android:589e9fd9d81f90ab51d1f0",
+        "android_client_info": {
+          "package_name": "com.powergym.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "90429383889-fkmsnu20lk9b0lh5nbmibro860qj2ruh.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.powergym.app",
+            "certificate_hash": "47347e0ba09167d6f672236213e285822f8e3ff8"
+          }
+        },
+        {
+          "client_id": "90429383889-o2e62hghbbnigth8rcpgee4elbh7eoe1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmrmdi6R6xlh2_FDaS-kdgQq4R-ExyUbE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "90429383889-o2e62hghbbnigth8rcpgee4elbh7eoe1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

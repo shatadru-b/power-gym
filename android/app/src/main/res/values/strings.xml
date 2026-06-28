@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Power Gym</string>
+    <string name="title_activity_main">Power Gym</string>
+    <string name="package_name">com.powergym.app</string>
+    <string name="custom_url_scheme">com.powergym.app</string>
+</resources>

@@ -1,0 +1,109 @@
+/* ── Admin More Page ── */
+
+.more-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+}
+
+.more-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  animation: slideUp 0.5s ease forwards;
+}
+
+.more-item:nth-child(1) { animation-delay: 0s; }
+.more-item:nth-child(2) { animation-delay: 0.06s; }
+.more-item:nth-child(3) { animation-delay: 0.12s; }
+.more-item:nth-child(4) { animation-delay: 0.18s; }
+.more-item:nth-child(5) { animation-delay: 0.24s; }
+
+.more-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(120, 100, 160, 0.18);
+}
+
+.more-item:active {
+  transform: translateY(0);
+}
+
+.more-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+  color: white;
+}
+
+.more-icon.branches { background: linear-gradient(135deg, #6366F1, #8B5CF6); }
+.more-icon.announcements { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+.more-icon.plans { background: linear-gradient(135deg, #0EA5E9, #14B8A6); }
+.more-icon.profile { background: var(--accent-gradient); }
+
+.more-info {
+  flex: 1;
+}
+
+.more-label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.more-desc {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.more-arrow {
+  color: var(--text-light);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+/* ── Sign Out ── */
+.more-signout {
+  margin-top: 32px;
+  text-align: center;
+}
+
+.signout-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-pill);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.signout-btn:hover {
+  background: rgba(239, 68, 68, 0.15);
+  transform: translateY(-1px);
+}
+
+.signout-btn:active {
+  transform: translateY(0);
+}

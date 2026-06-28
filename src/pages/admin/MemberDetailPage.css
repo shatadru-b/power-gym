@@ -1,0 +1,435 @@
+/* ── Member Detail Page ── */
+
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 20px;
+  transition: color 0.2s ease;
+}
+
+.detail-back:hover {
+  color: var(--accent-start);
+}
+
+/* ── Profile Header ── */
+.detail-profile {
+  text-align: center;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: slideUp 0.5s ease forwards;
+}
+
+.detail-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 1.8rem;
+  margin: 0 auto 14px;
+  box-shadow: 0 6px 24px rgba(255, 107, 74, 0.3);
+}
+
+.detail-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.detail-name {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.detail-email {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+
+.detail-badges {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ── Info Grid ── */
+.detail-info {
+  opacity: 0;
+  animation: slideUp 0.5s ease forwards;
+  animation-delay: 0.1s;
+  margin-bottom: 20px;
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-light);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.info-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* ── Edit Mode ── */
+.detail-edit-toggle {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+
+.edit-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: none;
+}
+
+.edit-toggle-btn.view {
+  background: rgba(255, 107, 74, 0.1);
+  color: var(--accent-start);
+}
+
+.edit-toggle-btn.editing {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--danger);
+}
+
+.edit-toggle-btn:hover {
+  transform: translateY(-1px);
+}
+
+.detail-edit-form {
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: slideUp 0.4s ease forwards;
+}
+
+.detail-edit-form select.form-input {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236a6a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+.detail-save-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.detail-save-actions .gradient-btn {
+  flex: 1;
+  padding: 14px;
+}
+
+/* ── Freeze Section ── */
+.freeze-section {
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: slideUp 0.5s ease forwards;
+  animation-delay: 0.15s;
+}
+
+.freeze-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: rgba(245, 158, 11, 0.06);
+  color: var(--warning);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.freeze-btn:hover {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.unfreeze-btn {
+  width: 100%;
+  padding: 14px;
+}
+
+.freeze-form {
+  padding: 16px;
+  animation: slideUp 0.3s ease;
+}
+
+.freeze-form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.freeze-confirm-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: linear-gradient(135deg, #F59E0B, #EF4444);
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: opacity 0.2s;
+}
+
+.freeze-confirm-btn:hover {
+  opacity: 0.9;
+}
+
+.freeze-confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Attendance Section ── */
+.attendance-section {
+  opacity: 0;
+  animation: slideUp 0.5s ease forwards;
+  animation-delay: 0.2s;
+}
+
+.attendance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.attendance-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+
+.attendance-date {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.attendance-time {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.attendance-empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-light);
+  font-size: 0.9rem;
+}
+
+.attendance-empty svg {
+  font-size: 2rem;
+  opacity: 0.4;
+  display: block;
+  margin: 0 auto 8px;
+}
+
+/* ── Admin Notes Section (#17) ── */
+.notes-section {
+  margin-top: 24px;
+  opacity: 0;
+  animation: slideUp 0.5s ease forwards;
+  animation-delay: 0.25s;
+}
+
+.note-input-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.note-input-row .form-input {
+  flex: 1;
+}
+
+.note-send-btn {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.notes-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-light);
+  font-size: 0.85rem;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.note-card {
+  padding: 12px 16px;
+}
+
+.note-text {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.note-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-light);
+}
+
+/* ── Loading ── */
+.detail-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.detail-loading .loader {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(0, 0, 0, 0.08);
+  border-top-color: var(--accent-start);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin-bottom: 16px;
+}
+
+.detail-not-found {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--text-light);
+}
+
+.detail-not-found svg {
+  font-size: 3rem;
+  opacity: 0.4;
+  display: block;
+  margin: 0 auto 16px;
+}
+
+.detail-not-found p {
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+/* ── Delete Section ── */
+.delete-section {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  opacity: 0;
+  animation: slideUp 0.5s ease forwards;
+  animation-delay: 0.3s;
+}
+
+.delete-section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--danger);
+  margin-bottom: 8px;
+}
+
+.delete-section-desc {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.delete-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.06);
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.delete-btn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.delete-btn:active {
+  transform: scale(0.98);
+}
+
+.delete-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
