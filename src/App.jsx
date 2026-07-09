@@ -62,6 +62,11 @@ function ProtectedRoute({ children }) {
     return <Navigate to="/login" replace />;
   }
 
+  if (location.pathname === '/') {
+    if (user.role === 'superuser') return <Navigate to="/superuser" replace />;
+    if (user.role === 'owner' || user.role === 'admin') return <Navigate to="/admin" replace />;
+  }
+
   // #6 — Banned member trap: permanent BANNED screen
   if (user.role === 'member' && user.membershipStatus === 'banned') {
     return <BannedScreen />;

@@ -33,7 +33,7 @@
 
 .login-subtitle {
   font-size: 0.95rem;
-  color: var(--text-secondary);
+  color: var(--accent-start);
   margin-top: 4px;
   font-weight: 400;
 }
@@ -63,8 +63,8 @@
   width: 100%;
   padding: 14px 18px;
   border-radius: var(--radius-md);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.3);
+  border: var(--glass-border);
+  background: var(--input-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-size: 1rem;
@@ -85,7 +85,7 @@
   left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: var(--text-secondary);
+  color: var(--accent-start);
   font-size: 1.1rem;
   pointer-events: none;
 }
@@ -95,7 +95,7 @@
 }
 
 .form-input::placeholder {
-  color: var(--text-secondary);
+  color: var(--accent-start);
   opacity: 0.7;
 }
 
@@ -122,7 +122,7 @@
   gap: 12px;
   margin: 8px 0;
   font-size: 0.85rem;
-  color: var(--text-secondary);
+  color: var(--accent-start);
 }
 
 .divider::before,
@@ -171,7 +171,7 @@
   text-align: center;
   margin-top: 20px;
   font-size: 0.82rem;
-  color: var(--text-light);
+  color: var(--accent-start);
   line-height: 1.5;
 }
 
@@ -217,7 +217,7 @@
 .back-to-login-btn {
   background: none;
   border: none;
-  color: var(--text-secondary);
+  color: var(--accent-start);
   cursor: pointer;
   font-size: 0.9rem;
   font-weight: 500;

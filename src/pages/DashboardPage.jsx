@@ -1,11 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useGym } from '../context/GymContext';
-import { FiUsers, FiArrowRight, FiClock, FiCalendar, FiBell } from 'react-icons/fi';
+import { FiUsers, FiArrowRight, FiClock, FiCalendar, FiBell, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { doc, onSnapshot, collection, query, where, orderBy, limit, getDocs } from 'firebase/firestore';
 import { db } from '../services/firebase';
 import './DashboardPage.css';
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'];
+const CAL_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -28,9 +32,16 @@ export default function DashboardPage() {
   const [announcements, setAnnouncements] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Check-in calendar state
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [checkinDates, setCheckinDates] = useState(new Set());
+
   // Subscribe to branch document for live headcount
   useEffect(() => {
-    if (!user) return;
+    if (!user || !gymId) return;
     const branchId = user.branchId || 'downtown';
     const branchRef = doc(db, 'gyms', gymId, 'branches', branchId);
 
@@ -54,7 +65,7 @@ export default function DashboardPage() {
 
   // Fetch next upcoming booked class for this user
   useEffect(() => {
-    if (!user) return;
+    if (!user || !gymId) return;
     const fetchUpcoming = async () => {
       const bookingsRef = collection(db, 'bookings');
       const now = new Date();
@@ -91,6 +102,59 @@ export default function DashboardPage() {
     };
     fetchAnnouncements().catch(() => {});
   }, [gymId]);
+
+  // Fetch checkins for the calendar month
+  useEffect(() => {
+    if (!user || !gymId) return;
+    const fetchCheckins = async () => {
+      try {
+        const monthStart = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+        const monthEnd = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0, 23, 59, 59, 999);
+        const checkinsRef = collection(db, 'checkins');
+        const q = query(
+          checkinsRef,
+          where('userId', '==', user.uid),
+          where('gymId', '==', gymId)
+        );
+        const snap = await getDocs(q);
+        const dates = new Set();
+        snap.docs.forEach(d => {
+          const data = d.data();
+          const checkInTime = data.checkInTime?.toDate ? data.checkInTime.toDate() : (data.checkInTime ? new Date(data.checkInTime) : null);
+          if (checkInTime && checkInTime >= monthStart && checkInTime <= monthEnd) {
+            const key = `${checkInTime.getFullYear()}-${String(checkInTime.getMonth() + 1).padStart(2, '0')}-${String(checkInTime.getDate()).padStart(2, '0')}`;
+            dates.add(key);
+          }
+        });
+        setCheckinDates(dates);
+      } catch (err) {
+        console.error('Error fetching checkins for calendar:', err);
+      }
+    };
+    fetchCheckins();
+  }, [calendarMonth, user, gymId]);
+
+  // Calendar grid generation
+  const calendarGrid = useMemo(() => {
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < firstDay; i++) cells.push(null);
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    return cells;
+  }, [calendarMonth]);
+
+  const handleCalendarPrev = () => {
+    setCalendarMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+  };
+  const handleCalendarNext = () => {
+    setCalendarMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+  };
+
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
   if (loading) {
     return (
@@ -251,6 +315,47 @@ export default function DashboardPage() {
           No upcoming classes
         </div>
       )}
+
+      {/* ── Check-in Calendar ── */}
+      <div className="dash-cal-section">
+        <div className="dash-cal-header">
+          <button className="dash-cal-nav" onClick={handleCalendarPrev}>
+            <FiChevronLeft size={16} />
+          </button>
+          <h3 className="dash-cal-title">
+            {MONTH_NAMES[calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
+          </h3>
+          <button className="dash-cal-nav" onClick={handleCalendarNext}>
+            <FiChevronRight size={16} />
+          </button>
+        </div>
+
+        <div className="dash-cal-grid">
+          {CAL_DAY_NAMES.map(dn => (
+            <div key={dn} className="dash-cal-dayname">{dn}</div>
+          ))}
+          {calendarGrid.map((day, idx) => {
+            if (day === null) return <div key={`e-${idx}`} className="dash-cal-cell dash-cal-empty" />;
+            const cellKey = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const isCheckedIn = checkinDates.has(cellKey);
+            const isToday = cellKey === todayKey;
+            return (
+              <div
+                key={cellKey}
+                className={`dash-cal-cell${isToday ? ' dash-cal-today' : ''}${isCheckedIn ? ' dash-cal-checkin' : ''}`}
+              >
+                <span className="dash-cal-num">{day}</span>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="dash-cal-legend">
+          <span className="dash-cal-legend-item">
+            <span className="dash-cal-legend-swatch" /> Check-in
+          </span>
+        </div>
+      </div>
 
       {/* CTA Button — disabled for restricted members (#4, #5) */}
       <div className="cta-section">

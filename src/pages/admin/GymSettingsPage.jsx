@@ -21,6 +21,19 @@ export default function GymSettingsPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [logoFile, setLogoFile] = useState(null);
+  const [themePref, setThemePref] = useState(localStorage.getItem('theme') || 'system');
+
+  const handleThemeChange = (e) => {
+    const val = e.target.value;
+    setThemePref(val);
+    if (val === 'system') {
+      localStorage.removeItem('theme');
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      localStorage.setItem('theme', val);
+      document.documentElement.setAttribute('data-theme', val);
+    }
+  };
 
   const [form, setForm] = useState({
     name: '',
@@ -232,6 +245,19 @@ export default function GymSettingsPage() {
               disabled={saving || !canEdit}
             />
           </div>
+        </div>
+
+        <div className="form-group" style={{ marginTop: '16px' }}>
+          <label>App Theme Preference</label>
+          <select
+            className="form-input"
+            value={themePref}
+            onChange={handleThemeChange}
+          >
+            <option value="system">System Default</option>
+            <option value="light">Light Mode</option>
+            <option value="dark">Dark Mode</option>
+          </select>
         </div>
 
         {!canEdit && (

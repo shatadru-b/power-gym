@@ -5,18 +5,18 @@
   margin-bottom: 16px;
 }
 
-.greeting h2 {
+.user-name {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #000 !important;
   margin: 0;
   letter-spacing: -0.3px;
 }
 
-.greeting p {
+.greeting {
   font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin-top: 4px;
+  color: #000 !important;
+  margin-bottom: 2px;
 }
 
 .avatar {
@@ -264,13 +264,13 @@
 
 .greeting {
   font-size: 0.9rem;
-  color: var(--text-secondary);
+  color: #000 !important;
 }
 
 .user-name {
   font-size: 1.5rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #000 !important;
   margin: 2px 0 0;
   letter-spacing: -0.3px;
 }
@@ -313,3 +313,156 @@
   text-align: center;
 }
 
+/* ── Dashboard Check-in Calendar ── */
+.dash-cal-section {
+  margin-top: 8px;
+  margin-bottom: 16px;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  border: var(--glass-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--glass-shadow);
+  padding: 18px;
+}
+
+.dash-cal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.dash-cal-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.2px;
+  margin: 0;
+}
+
+.dash-cal-nav {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: var(--glass-border);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dash-cal-nav:hover {
+  background: var(--accent-gradient);
+  color: white;
+  border-color: transparent;
+  transform: scale(1.08);
+}
+
+.dash-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.dash-cal-dayname {
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  padding: 5px 0;
+}
+
+.dash-cal-cell {
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: all 0.22s ease;
+}
+
+.dash-cal-cell.dash-cal-empty {
+  cursor: default;
+}
+
+.dash-cal-num {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1;
+  position: relative;
+  z-index: 1;
+}
+
+/* Today */
+.dash-cal-cell.dash-cal-today {
+  background: rgba(255, 107, 74, 0.10);
+  box-shadow: inset 0 0 0 2px var(--accent-start), 0 0 8px rgba(255, 107, 74, 0.15);
+}
+
+.dash-cal-cell.dash-cal-today .dash-cal-num {
+  color: var(--accent-start);
+  font-weight: 800;
+}
+
+/* Glassmorphic green check-in circle */
+.dash-cal-cell.dash-cal-checkin {
+  background: rgba(34, 197, 94, 0.12);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 0 0 2px rgba(34, 197, 94, 0.6),
+    0 0 12px rgba(34, 197, 94, 0.2);
+}
+
+.dash-cal-cell.dash-cal-checkin .dash-cal-num {
+  color: #22c55e;
+  font-weight: 700;
+}
+
+/* Today + checked-in override: green wins with accent inner ring */
+.dash-cal-cell.dash-cal-today.dash-cal-checkin {
+  background: rgba(34, 197, 94, 0.15);
+  box-shadow:
+    inset 0 0 0 2px rgba(34, 197, 94, 0.7),
+    0 0 14px rgba(34, 197, 94, 0.25);
+}
+
+.dash-cal-cell.dash-cal-today.dash-cal-checkin .dash-cal-num {
+  color: #16a34a;
+  font-weight: 800;
+}
+
+/* Legend */
+.dash-cal-legend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(120, 100, 160, 0.1);
+}
+
+.dash-cal-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.dash-cal-legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(34, 197, 94, 0.15);
+  box-shadow: inset 0 0 0 2px rgba(34, 197, 94, 0.6);
+  display: inline-block;
+  flex-shrink: 0;
+}

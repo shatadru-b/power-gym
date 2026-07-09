@@ -1,8 +1,9 @@
 .membership-title {
   font-size: 1.3rem;
   font-weight: 700;
+  text-align: center;
   margin-bottom: 24px;
-  color: var(--text-primary);
+  color: #000 !important;
 }
 
 /* ── Membership Pass Card ── */

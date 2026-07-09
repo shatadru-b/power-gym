@@ -4,4 +4,5 @@
     <string name="title_activity_main">Power Gym</string>
     <string name="package_name">com.powergym.app</string>
     <string name="custom_url_scheme">com.powergym.app</string>
+    <string name="server_client_id">90429383889-o2e62hghbbnigth8rcpgee4elbh7eoe1.apps.googleusercontent.com</string>
 </resources>

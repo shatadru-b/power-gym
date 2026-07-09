@@ -47,8 +47,14 @@ if (import.meta.env.VITE_RECAPTCHA_SITE_KEY) {
 }
 
 /** Firebase Analytics — production only */
-export const analytics = import.meta.env.PROD ? getAnalytics(app) : null;
-
+export let analytics = null;
+if (import.meta.env.PROD) {
+  try {
+    analytics = getAnalytics(app);
+  } catch (err) {
+    console.warn('Failed to initialize Firebase Analytics:', err);
+  }
+}
 
 
 export default app;

@@ -11,10 +11,11 @@
   --bg-gradient: linear-gradient(135deg, #e0e5f1 0%, #d0daf0 25%, #e0d0e8 65%, #f0dff0 100%);
 
   /* Glassmorphism */
-  --glass-bg: rgba(255, 255, 255, 0.42);
+  --glass-bg: rgba(255, 255, 255, 0.75);
   --glass-border: 1px solid rgba(255, 255, 255, 0.55);
   --glass-shadow: 0 8px 32px rgba(120, 100, 160, 0.1);
   --glass-blur: blur(20px);
+  --input-bg: rgba(0, 0, 0, 0.05);
 
   /* Accent */
   --accent-gradient: linear-gradient(135deg, #FF6B4A 0%, #FF3366 100%);
@@ -23,8 +24,8 @@
 
   /* Typography */
   --text-primary: #1a1a2e;
-  --text-secondary: #6a6a8a;
-  --text-light: #9a9ab0;
+  --text-secondary: #4a4a6a;
+  --text-light: #6a6a8a;
 
   /* Radii */
   --radius-xl: 24px;
@@ -49,6 +50,7 @@
 }
 
 html {
+  color-scheme: light dark;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -69,7 +71,8 @@ a {
   color: inherit;
 }
 
-ul, ol {
+ul,
+ol {
   list-style: none;
 }
 
@@ -89,6 +92,7 @@ button {
   min-height: 100vh;
   padding: 20px 16px 120px 16px;
   position: relative;
+  background: var(--bg-gradient);
 }
 
 /* ── Glass Card ── */
@@ -217,9 +221,9 @@ button {
 .form-input {
   width: 100%;
   padding: 14px 18px;
-  border: var(--glass-border);
+  border: var(--glass-border, rgba(0, 0, 0, 0.1));
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--input-bg);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   font-family: inherit;
@@ -250,10 +254,10 @@ button {
   display: flex;
   justify-content: space-around;
   align-items: center;
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--nav-bg, rgba(255, 255, 255, 0.85));
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border-top: 1px solid rgba(255, 255, 255, 0.6);
+  border-top: var(--glass-border);
   border-radius: 20px 20px 0 0;
   box-shadow: 0 -4px 30px rgba(120, 100, 160, 0.1);
   z-index: 1000;
@@ -308,6 +312,7 @@ button {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -318,6 +323,7 @@ button {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -325,10 +331,13 @@ button {
 }
 
 @keyframes pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: scale(1);
     opacity: 1;
   }
+
   50% {
     transform: scale(1.06);
     opacity: 0.85;
@@ -389,20 +398,35 @@ button {
 
 /* ── Dark Mode (#25) ── */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg-gradient: linear-gradient(135deg, #13141a 0%, #1e1e2f 25%, #2a2235 65%, #2d2030 100%);
-    --glass-bg: rgba(30, 30, 45, 0.65);
+    --glass-bg: rgba(30, 30, 45, 0.88);
     --glass-border: 1px solid rgba(255, 255, 255, 0.08);
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-    
-    --text-primary: #f8f8fa;
-    --text-secondary: #a0a0b5;
-    --text-light: #707085;
+
+    --text-primary: #ffffff;
+    --text-secondary: #c2c2d6;
+    --text-light: #9a9ab0;
+    --input-bg: rgba(255, 255, 255, 0.05);
   }
+}
+
+:root[data-theme="dark"] {
+  --bg-gradient: linear-gradient(135deg, #13141a 0%, #1e1e2f 25%, #2a2235 65%, #2d2030 100%);
+  --glass-bg: rgba(30, 30, 45, 0.88);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+
+  --text-primary: #ffffff;
+  --text-secondary: #c2c2d6;
+  --text-light: #9a9ab0;
+  --input-bg: rgba(255, 255, 255, 0.05);
+  --nav-bg: rgba(30, 30, 45, 0.95);
 }
 
 /* ── Accessibility: Reduced Motion (#25) ── */
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

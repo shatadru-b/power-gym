@@ -8,7 +8,7 @@
 .su-dash-title {
   font-size: 1.3rem;
   font-weight: 700;
-  color: var(--text-primary);
+  color: #000 !important;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -16,7 +16,7 @@
 
 .su-dash-greeting {
   font-size: 0.85rem;
-  color: var(--text-secondary);
+  color: #000 !important;
   font-weight: 500;
 }
 
@@ -140,7 +140,7 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--input-bg);
   animation: slideUp 0.4s ease forwards;
   opacity: 0;
 }

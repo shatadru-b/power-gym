@@ -68,6 +68,7 @@ function SuperuserUsersPage() {
   const [filterRole, setFilterRole] = useState(initialRole);
   const [filterGym, setFilterGym] = useState('');
   const [filterBranch, setFilterBranch] = useState('');
+  const [branches, setBranches] = useState([]);
   
   const [error, setError] = useState('');
 
@@ -89,6 +90,49 @@ function SuperuserUsersPage() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  const [formBranches, setFormBranches] = useState([]);
+
+  // Fetch branches for the selected gym filter
+  useEffect(() => {
+    if (!filterGym || filterGym === 'global') {
+      setBranches([]);
+      return;
+    }
+    const fetchBranches = async () => {
+      try {
+        const branchesSnap = await getDocs(collection(db, 'gyms', filterGym, 'branches'));
+        setBranches(branchesSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      } catch (err) {
+        console.error('Error fetching branches:', err);
+        setBranches([]);
+      }
+    };
+    fetchBranches();
+  }, [filterGym]);
+
+  // Fetch branches for the Add User form
+  useEffect(() => {
+    if (!formData.gymId) {
+      setFormBranches([]);
+      return;
+    }
+    const fetchFormBranches = async () => {
+      try {
+        const branchesSnap = await getDocs(collection(db, 'gyms', formData.gymId, 'branches'));
+        setFormBranches(branchesSnap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      } catch (err) {
+        console.error('Error fetching form branches:', err);
+        setFormBranches([]);
+      }
+    };
+    fetchFormBranches();
+  }, [formData.gymId]);
+
+  const handleGymFilterChange = (gymId) => {
+    setFilterGym(gymId);
+    setFilterBranch('');
+  };
 
   const handleCreateUser = async (e) => {
     e.preventDefault();
@@ -210,8 +254,6 @@ function SuperuserUsersPage() {
     }
   };
 
-  const uniqueBranches = Array.from(new Set(users.map(u => u.branchId).filter(Boolean)));
-
   const filteredUsers = users.filter((u) => {
     const matchSearch = (u.displayName || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
                         (u.email || '').toLowerCase().includes(searchTerm.toLowerCase());
@@ -288,13 +330,30 @@ function SuperuserUsersPage() {
               <select
                 className="form-input"
                 value={formData.gymId}
-                onChange={(e) => setFormData({ ...formData, gymId: e.target.value })}
+                onChange={(e) => setFormData({ ...formData, gymId: e.target.value, branchId: '' })}
                 required
               >
                 <option value="">Select a gym</option>
                 {gyms.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {formData.role !== 'superuser' && formData.gymId && (
+            <div className="form-group">
+              <label>Assign to Branch</label>
+              <select
+                className="form-input"
+                value={formData.branchId || ''}
+                onChange={(e) => setFormData({ ...formData, branchId: e.target.value })}
+              >
+                <option value="">No specific branch (All Branches)</option>
+                {formBranches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name || b.id}
                   </option>
                 ))}
               </select>
@@ -338,7 +397,7 @@ function SuperuserUsersPage() {
         <select
           className="form-input"
           value={filterGym}
-          onChange={(e) => setFilterGym(e.target.value)}
+          onChange={(e) => handleGymFilterChange(e.target.value)}
           style={{ width: 'auto', flex: '1 1 150px' }}
         >
           <option value="">All Gyms</option>
@@ -348,17 +407,19 @@ function SuperuserUsersPage() {
           ))}
         </select>
         
-        <select
-          className="form-input"
-          value={filterBranch}
-          onChange={(e) => setFilterBranch(e.target.value)}
-          style={{ width: 'auto', flex: '1 1 150px' }}
-        >
-          <option value="">All Branches</option>
-          {uniqueBranches.map((b) => (
-            <option key={b} value={b}>{b}</option>
-          ))}
-        </select>
+        {filterGym && filterGym !== 'global' && (
+          <select
+            className="form-input"
+            value={filterBranch}
+            onChange={(e) => setFilterBranch(e.target.value)}
+            style={{ width: 'auto', flex: '1 1 150px' }}
+          >
+            <option value="">All Branches</option>
+            {branches.map((b) => (
+              <option key={b.id} value={b.id}>{b.name || b.id}</option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* User List */}

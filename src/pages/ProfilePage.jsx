@@ -23,6 +23,7 @@ function ProfilePage() {
   const [editEmergency, setEditEmergency] = useState(null);
   const [profileError, setProfileError] = useState('');
   const [profileSuccess, setProfileSuccess] = useState('');
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'system');
 
   const currentEditName = editName !== null ? editName : (user?.displayName || '');
   const currentEditPhone = editPhone !== null ? editPhone : (user?.phone || '');
@@ -87,6 +88,18 @@ function ProfilePage() {
       } catch (err) {
         console.error('Error updating branch:', err);
       }
+    }
+  };
+
+  const handleThemeChange = (e) => {
+    const val = e.target.value;
+    setTheme(val);
+    if (val === 'system') {
+      localStorage.removeItem('theme');
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      localStorage.setItem('theme', val);
+      document.documentElement.setAttribute('data-theme', val);
     }
   };
 
@@ -158,8 +171,7 @@ function ProfilePage() {
                 value={currentEditName}
                 onChange={(e) => setEditName(e.target.value)}
                 required
-                className="form-input"
-                style={{ padding: '8px', borderRadius: '6px', border: '1px solid #ccc' }}
+                style={{ padding: '8px', borderRadius: '6px', border: 'var(--glass-border)', color: 'var(--text-primary)' }}
               />
             </div>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -170,7 +182,7 @@ function ProfilePage() {
                 value={currentEditPhone}
                 onChange={(e) => setEditPhone(e.target.value)}
                 className="form-input"
-                style={{ padding: '8px', borderRadius: '6px', border: '1px solid #ccc' }}
+                style={{ padding: '8px', borderRadius: '6px', border: 'var(--glass-border)', color: 'var(--text-primary)' }}
               />
             </div>
             <div className="form-group" style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -181,13 +193,13 @@ function ProfilePage() {
                 value={currentEditEmergency}
                 onChange={(e) => setEditEmergency(e.target.value)}
                 className="form-input"
-                style={{ padding: '8px', borderRadius: '6px', border: '1px solid #ccc' }}
+                style={{ padding: '8px', borderRadius: '6px', border: 'var(--glass-border)', color: 'var(--text-primary)' }}
               />
             </div>
             {profileError && <div style={{ color: 'red', fontSize: '0.85rem' }}>{profileError}</div>}
             <div style={{ display: 'flex', gap: '8px', marginTop: '8px' }}>
               <button type="submit" className="gradient-btn" style={{ padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', border: 'none', color: '#fff' }}>Save Changes</button>
-              <button type="button" onClick={handleCancelEdit} style={{ padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', border: '1px solid #ccc', background: 'transparent' }}>Cancel</button>
+              <button type="button" onClick={handleCancelEdit} style={{ padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', border: 'var(--glass-border)', color: 'var(--text-primary)', background: 'transparent' }}>Cancel</button>
             </div>
           </form>
         ) : (
@@ -295,6 +307,26 @@ function ProfilePage() {
               Password reset link sent to {user?.email}
             </p>
           )}
+        </div>
+      </div>
+
+      {/* Preferences */}
+      <div className="profile-section">
+        <div className="profile-section-title">Preferences</div>
+        <div className="glass-card">
+          <div className="profile-row" style={{ alignItems: 'center' }}>
+            <span className="row-label">Theme</span>
+            <select
+              className="form-input"
+              style={{ width: 'auto', padding: '6px 12px', fontSize: '0.85rem' }}
+              value={theme}
+              onChange={handleThemeChange}
+            >
+              <option value="system">System Default</option>
+              <option value="light">Light Mode</option>
+              <option value="dark">Dark Mode</option>
+            </select>
+          </div>
         </div>
       </div>
 

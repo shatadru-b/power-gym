@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   collection,
   query,
@@ -15,7 +15,7 @@ import {
 import { db } from '../services/firebase';
 import { useAuth } from '../context/AuthContext';
 import { useGym } from '../context/GymContext';
-import { FiClock, FiUsers, FiMapPin, FiChevronRight } from 'react-icons/fi';
+import { FiClock, FiUsers, FiMapPin, FiChevronRight, FiChevronLeft } from 'react-icons/fi';
 import './ClassesPage.css';
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -51,6 +51,9 @@ function formatTime(date) {
 }
 
 const CATEGORIES = ['All', 'Yoga', 'High Intensity', 'Strength', 'Cardio', 'Flexibility'];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'];
+const CAL_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function ClassesPage() {
   const { user } = useAuth();
@@ -61,6 +64,14 @@ function ClassesPage() {
   const [bookings, setBookings] = useState(new Map());
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState(null);
+
+  // Calendar state
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [monthClasses, setMonthClasses] = useState([]);
+  const [monthBookings, setMonthBookings] = useState([]);
 
   const days = Array.from({ length: 7 }, (_, i) => {
     const d = new Date();
@@ -138,6 +149,103 @@ function ClassesPage() {
 
     fetchClasses();
   }, [selectedDate, user, gymId]);
+
+  // Fetch all classes and bookings for the calendar month
+  useEffect(() => {
+    if (!user || !gymId) return;
+    const fetchMonthData = async () => {
+      try {
+        const monthStart = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), 1);
+        const monthEnd = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth() + 1, 0, 23, 59, 59, 999);
+
+        // Fetch all active classes for this gym
+        const classesRef = collection(db, 'classes');
+        const cq = query(classesRef, where('gymId', '==', gymId));
+        const classSnap = await getDocs(cq);
+        const allClasses = classSnap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter(c => {
+            if (!c.isActive || !c.date) return false;
+            const t = c.date.toDate ? c.date.toDate().getTime() : new Date(c.date).getTime();
+            return t >= monthStart.getTime() && t <= monthEnd.getTime();
+          });
+        setMonthClasses(allClasses);
+
+        // Fetch user bookings for this gym (confirmed only)
+        const bq = query(
+          collection(db, 'bookings'),
+          where('userId', '==', user.uid),
+          where('gymId', '==', gymId),
+          where('status', '==', 'confirmed')
+        );
+        const bookingSnap = await getDocs(bq);
+        const allBookings = bookingSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        setMonthBookings(allBookings);
+      } catch (err) {
+        console.error('Error fetching month data for calendar:', err);
+      }
+    };
+    fetchMonthData();
+  }, [calendarMonth, user, gymId, bookings]); // re-fetch when bookings change
+
+  // Build calendar data: which dates have which status
+  const calendarDots = useMemo(() => {
+    const now = new Date();
+    const dots = {}; // key: 'YYYY-MM-DD' -> Set of statuses
+
+    const bookedClassIds = new Set(monthBookings.map(b => b.classId));
+
+    monthClasses.forEach(c => {
+      const classTime = c.date.toDate ? c.date.toDate() : new Date(c.date);
+      const key = `${classTime.getFullYear()}-${String(classTime.getMonth() + 1).padStart(2, '0')}-${String(classTime.getDate()).padStart(2, '0')}`;
+      if (!dots[key]) dots[key] = new Set();
+
+      if (bookedClassIds.has(c.id)) {
+        // This class is booked by the user
+        if (classTime < now) {
+          dots[key].add('taken');   // green — past booked class = attended
+        } else {
+          dots[key].add('booked');  // blue — future booked class
+        }
+      } else {
+        // Not booked — available
+        const spotsLeft = (c.capacity || 0) - (c.bookedSlots || 0);
+        if (spotsLeft > 0 && classTime >= now) {
+          dots[key].add('available'); // orange — can still book
+        }
+      }
+    });
+
+    return dots;
+  }, [monthClasses, monthBookings]);
+
+  // Calendar grid generation
+  const calendarGrid = useMemo(() => {
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const cells = [];
+    // Leading empty cells
+    for (let i = 0; i < firstDay; i++) cells.push(null);
+    // Day cells
+    for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+    return cells;
+  }, [calendarMonth]);
+
+  const handleCalendarPrev = () => {
+    setCalendarMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1));
+  };
+  const handleCalendarNext = () => {
+    setCalendarMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
+  };
+  const handleCalendarDateClick = (day) => {
+    if (!day) return;
+    const d = new Date(calendarMonth.getFullYear(), calendarMonth.getMonth(), day);
+    d.setHours(0, 0, 0, 0);
+    setSelectedDate(d);
+  };
 
   const handleBook = async (classItem) => {
     if (!user) return;
@@ -217,6 +325,10 @@ function ClassesPage() {
   };
 
   const filteredClasses = classes.filter(c => selectedCategory === 'All' || c.category === selectedCategory);
+
+  const today = new Date();
+  const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+  const selectedKey = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
 
   return (
     <div className="page-container">
@@ -356,6 +468,73 @@ function ClassesPage() {
           })}
         </div>
       )}
+
+      {/* ── Monthly Calendar ── */}
+      <div className="cal-section">
+        <div className="cal-header">
+          <button className="cal-nav-btn" onClick={handleCalendarPrev}>
+            <FiChevronLeft size={18} />
+          </button>
+          <h2 className="cal-month-title">
+            {MONTH_NAMES[calendarMonth.getMonth()]} {calendarMonth.getFullYear()}
+          </h2>
+          <button className="cal-nav-btn" onClick={handleCalendarNext}>
+            <FiChevronRight size={18} />
+          </button>
+        </div>
+
+        <div className="cal-grid">
+          {CAL_DAY_NAMES.map(dn => (
+            <div key={dn} className="cal-day-header">{dn}</div>
+          ))}
+          {calendarGrid.map((day, idx) => {
+            if (day === null) return <div key={`e-${idx}`} className="cal-cell cal-empty" />;
+            const cellKey = `${calendarMonth.getFullYear()}-${String(calendarMonth.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            const dotSet = calendarDots[cellKey];
+            const isToday = cellKey === todayKey;
+            const isSelected = cellKey === selectedKey;
+            const statusCount = dotSet ? dotSet.size : 0;
+            // For single status, apply glassmorphic circle class; for multi, use generic multi class
+            let statusClass = '';
+            if (statusCount === 1) {
+              if (dotSet.has('booked')) statusClass = ' cal-status-booked';
+              else if (dotSet.has('taken')) statusClass = ' cal-status-taken';
+              else if (dotSet.has('available')) statusClass = ' cal-status-available';
+            } else if (statusCount > 1) {
+              statusClass = ' cal-status-multi';
+            }
+            return (
+              <div
+                key={cellKey}
+                className={`cal-cell${isToday ? ' cal-today' : ''}${isSelected ? ' cal-selected' : ''}${statusClass}`}
+                onClick={() => handleCalendarDateClick(day)}
+              >
+                <span className="cal-day-num">{day}</span>
+                {statusCount > 1 && (
+                  <div className="cal-dots">
+                    {dotSet.has('taken') && <span className="cal-dot cal-dot-taken" />}
+                    {dotSet.has('booked') && <span className="cal-dot cal-dot-booked" />}
+                    {dotSet.has('available') && <span className="cal-dot cal-dot-available" />}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Legend */}
+        <div className="cal-legend">
+          <span className="cal-legend-item">
+            <span className="cal-legend-swatch swatch-booked" /> Booked
+          </span>
+          <span className="cal-legend-item">
+            <span className="cal-legend-swatch swatch-taken" /> Attended
+          </span>
+          <span className="cal-legend-item">
+            <span className="cal-legend-swatch swatch-available" /> Available
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

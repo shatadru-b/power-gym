@@ -65,7 +65,7 @@ function SuperuserDashboardPage() {
     superuser: '#a855f7',
     owner: '#f59e0b',
     admin: '#22c55e',
-    member: '#6b7280',
+    member: 'var(--text-light)',
   };
 
   if (loading) {
@@ -185,7 +185,7 @@ function SuperuserDashboardPage() {
                 <div className="su-recent-info">
                   <div className="su-recent-name">{u.displayName || 'Unknown'}</div>
                   <div className="su-recent-meta">
-                    <span className="su-recent-role" style={{ color: ROLE_COLORS[u.role] || '#6b7280' }}>
+                    <span className="su-recent-role" style={{ color: ROLE_COLORS[u.role] || 'var(--text-light)' }}>
                       {u.role}
                     </span>
                     <span className="su-recent-date">{formatDate(u.joinedAt)}</span>

@@ -8,6 +8,19 @@ function SuperuserSettingsPage() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [resetSent, setResetSent] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
+  const [theme, setTheme] = useState(localStorage.getItem('theme') || 'system');
+
+  const handleThemeChange = (e) => {
+    const val = e.target.value;
+    setTheme(val);
+    if (val === 'system') {
+      localStorage.removeItem('theme');
+      document.documentElement.removeAttribute('data-theme');
+    } else {
+      localStorage.setItem('theme', val);
+      document.documentElement.setAttribute('data-theme', val);
+    }
+  };
 
   const handleLogout = async () => {
     if (!window.confirm('Are you sure you want to log out?')) return;
@@ -96,6 +109,23 @@ function SuperuserSettingsPage() {
           <FiKey size={16} />
           <span>{resetSent ? 'Reset link sent! Check email.' : resetLoading ? 'Sending...' : 'Send Password Reset Email'}</span>
         </button>
+      </div>
+
+      {/* Preferences Section */}
+      <div className="settings-section glass-card">
+        <div className="settings-row" style={{ alignItems: 'center' }}>
+          <span className="settings-row-label">Theme</span>
+          <select
+            className="form-input"
+            style={{ width: 'auto', padding: '6px 12px', fontSize: '0.85rem' }}
+            value={theme}
+            onChange={handleThemeChange}
+          >
+            <option value="system">System Default</option>
+            <option value="light">Light Mode</option>
+            <option value="dark">Dark Mode</option>
+          </select>
+        </div>
       </div>
 
       {/* Logout */}

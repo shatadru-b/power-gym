@@ -191,7 +191,7 @@ function OverviewTab({ gym, setGym, staff, members, branches, plans, classes, cu
   };
 
   const statusColor = {
-    active: '#22c55e', grace_period: '#f59e0b', suspended: '#ef4444', deleted: '#6b7280',
+    active: '#22c55e', grace_period: '#f59e0b', suspended: '#ef4444', deleted: 'var(--text-light)',
   };
 
   return (
@@ -473,7 +473,7 @@ function MembersTab({ gymId, members, branches, onRefresh, currentUser }) {
 
   const statusColors = {
     active: '#22c55e', paused: '#f59e0b', frozen: '#3b82f6',
-    banned: '#ef4444', suspended: '#ef4444', expired: '#6b7280',
+    banned: '#ef4444', suspended: '#ef4444', expired: 'var(--text-light)',
   };
 
   return (
@@ -539,7 +539,7 @@ function MembersTab({ gymId, members, branches, onRefresh, currentUser }) {
                 <div className="su-gd-user-email">{m.email}</div>
                 {editingId !== m.id && (
                   <div className="su-gd-user-meta">
-                    <span className="su-gd-badge" style={{ color: statusColors[m.membershipStatus] || '#6b7280' }}>
+                    <span className="su-gd-badge" style={{ color: statusColors[m.membershipStatus] || 'var(--text-light)' }}>
                       {m.membershipStatus || 'active'}
                     </span>
                     <span className="su-gd-badge-muted">{m.membershipTier || 'basic'}</span>

@@ -145,7 +145,7 @@ function GymsPage() {
       case 'active': return '#22c55e';
       case 'grace_period': return '#f59e0b';
       case 'suspended': return '#ef4444';
-      case 'deleted': return '#6b7280';
+      case 'deleted': return 'var(--text-light)';
       default: return '#22c55e';
     }
   };
